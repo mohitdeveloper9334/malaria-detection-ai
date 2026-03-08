@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>AI Malaria Detection System</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+margin:0;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+display:flex;
+gap:40px;
+background:white;
+color:black;
+padding:40px;
+border-radius:12px;
+box-shadow:0 15px 40px rgba(0,0,0,0.4);
+}
+
+.left{
+text-align:center;
+}
+
+.right{
+width:260px;
+}
+
+h1{
+color:#2c5364;
+margin-bottom:10px;
+}
+
+button{
+padding:12px 30px;
+border:none;
+background:#2c5364;
+color:white;
+border-radius:6px;
+font-size:16px;
+cursor:pointer;
+margin-top:20px;
+}
+
+button:hover{
+background:#1e3c72;
+}
+
+.preview{
+margin-top:15px;
+max-width:200px;
+display:none;
+border-radius:8px;
+box-shadow:0 5px 10px rgba(0,0,0,0.3);
+}
+
+.result-card{
+background:#f4f6f8;
+padding:20px;
+border-radius:8px;
+margin-top:20px;
+text-align:center;
+}
+
+.result{
+font-size:18px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.confidence{
+font-size:14px;
+color:gray;
+margin-top:5px;
+}
+
+.description{
+font-size:13px;
+margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+
+<h1>Malaria Detection AI</h1>
+<p>Upload Blood Smear Image</p>
+
+<form id="upload-form">
+
+<input type="file" id="fileInput" required>
+
+<br>
+
+<img id="preview" class="preview">
+
+<br>
+
+<button type="submit">Analyze Image</button>
+
+</form>
+
+</div>
+
+<div class="right">
+
+<h3>Prediction Result</h3>
+
+<div class="result-card">
+
+<div id="result" class="result">Waiting for image...</div>
+
+<div id="confidence" class="confidence"></div>
+
+<div id="description" class="description"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const form=document.getElementById("upload-form");
+
+form.addEventListener("submit",async function(e){
+
+e.preventDefault();
+
+const file=document.getElementById("fileInput").files[0];
+
+const formData=new FormData();
+formData.append("file",file);
+
+const response=await fetch("/predict",{
+method:"POST",
+body:formData
+});
+
+const data=await response.json();
+
+document.getElementById("result").innerText=data.result;
+document.getElementById("confidence").innerText="Confidence: "+data.confidence+"%";
+document.getElementById("description").innerText=data.description;
+
+});
+
+
+fileInput.onchange=evt=>{
+
+const[file]=fileInput.files
+
+if(file){
+const preview=document.getElementById("preview")
+preview.src=URL.createObjectURL(file)
+preview.style.display="block"
+}
+
+}
+
+</script>
+
+</body>
+</html>
